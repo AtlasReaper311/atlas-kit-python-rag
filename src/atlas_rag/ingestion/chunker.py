@@ -38,6 +38,9 @@ def chunk_text(text: str, cfg: ChunkConfig | None = None) -> list[str]:
 
 
 def _fixed(text: str, size: int, overlap: int) -> list[str]:
+    if size <= 0 or overlap < 0 or overlap >= size:
+        # Otherwise the window never advances and the loop below never ends.
+        raise ValueError(f"overlap ({overlap}) must be smaller than size ({size}) and not negative")
     chunks: list[str] = []
     start = 0
     while start < len(text):

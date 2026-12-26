@@ -41,3 +41,24 @@ def test_chunks_are_deterministic():
     text = "Deterministic chunking test. Same input should give same output."
     cfg = ChunkConfig(size=512, overlap=0, strategy="fixed")
     assert chunk_text(text, cfg) == chunk_text(text, cfg)
+
+
+def test_fixed_chunker_refuses_an_overlap_that_would_never_advance():
+    import pytest
+
+    for size, overlap in [(100, 100), (100, 150), (100, -1)]:
+        with pytest.raises(ValueError):
+            chunk_text("a" * 500, ChunkConfig(size=size, overlap=overlap, strategy="fixed"))
+
+
+def test_settings_reject_overlap_at_or_above_chunk_size():
+    import pytest
+    from pydantic import ValidationError
+
+    from atlas_rag.config import Settings
+
+    with pytest.raises(ValidationError):
+        Settings(chunk_size=128, chunk_overlap=128)
+    with pytest.raises(ValidationError):
+        Settings(chunk_size=128, chunk_overlap=500)
+    assert Settings(chunk_size=128, chunk_overlap=127).chunk_overlap == 127
