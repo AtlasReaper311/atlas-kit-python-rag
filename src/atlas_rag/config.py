@@ -9,7 +9,7 @@ from __future__ import annotations
 from enum import StrEnum
 from typing import Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -61,12 +61,15 @@ class Settings(BaseSettings):
     api_port: int = 8080
     log_level: str = "info"
 
-    @field_validator("chunk_overlap")
-    @classmethod
-    def overlap_smaller_than_chunk(cls, v: int, info: object) -> int:
-        # Access via info.data when using pydantic v2 model_validator would be cleaner,
-        # but field_validator is sufficient for this check at construction time.
-        return v
+    @model_validator(mode="after")
+    def overlap_smaller_than_chunk(self) -> "Settings":
+        # An overlap at or above the chunk size makes the fixed-window chunker
+        # advance by zero or less, which never terminates.
+        if self.chunk_overlap >= self.chunk_size:
+            raise ValueError(
+                f"chunk_overlap ({self.chunk_overlap}) must be smaller than chunk_size ({self.chunk_size})"
+            )
+        return self
 
 
 # Module-level singleton — import and use everywhere.
