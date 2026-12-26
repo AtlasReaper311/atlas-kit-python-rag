@@ -62,7 +62,7 @@ class Settings(BaseSettings):
     log_level: str = "info"
 
     @model_validator(mode="after")
-    def overlap_smaller_than_chunk(self) -> "Settings":
+    def overlap_smaller_than_chunk(self) -> Settings:
         # An overlap at or above the chunk size makes the fixed-window chunker
         # advance by zero or less, which never terminates.
         if self.chunk_overlap >= self.chunk_size:
