@@ -23,7 +23,7 @@ dependencies = [
     "numpy<2.5.0",  # NumPy 2.5+ requires Python 3.12.
     "sentence-transformers>=3.0.0",
     "openai>=3.19.2",
-    "tenacity>=8.3.0",
+    "tenacity>=9.2.1",
     "structlog>=26.1.0",
 ]
 
